@@ -55,12 +55,11 @@ public class AutomatedStitchingExecutor {
         documentTask.setJurisdictionId(cdamDto.getJurisdictionId());
         documentTask.setServiceAuth(cdamDto.getServiceAuth());
 
-        logger.debug("CallBackUrl is {}", callbackDto.getCallbackUrl());
         try {
             final DocumentTaskDTO createdDocumentTaskDTO = stitchingService.startStitchingTask(documentTask);
             ccdBundleDTO.setStitchStatus(createdDocumentTaskDTO.getTaskState().toString());
             return createdDocumentTaskDTO.getId();
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             throw new StartStitchingException(String.format("Could not start stitching: %s for caseId: %s ",
                 e.getMessage(), cdamDto.getCaseId()), e);
         }

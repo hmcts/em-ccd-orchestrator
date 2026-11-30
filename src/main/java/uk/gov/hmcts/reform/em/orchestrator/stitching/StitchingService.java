@@ -1,6 +1,5 @@
 package uk.gov.hmcts.reform.em.orchestrator.stitching;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.Configuration;
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
@@ -13,7 +12,9 @@ import okhttp3.Response;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import tools.jackson.databind.ObjectMapper;
 import uk.gov.hmcts.reform.authorisation.generators.AuthTokenGenerator;
+import uk.gov.hmcts.reform.em.orchestrator.config.JacksonMapperFactory;
 import uk.gov.hmcts.reform.em.orchestrator.service.dto.CcdBundleDTO;
 import uk.gov.hmcts.reform.em.orchestrator.service.dto.CcdDocument;
 import uk.gov.hmcts.reform.em.orchestrator.stitching.dto.CdamDto;
@@ -37,7 +38,7 @@ public class StitchingService {
     private final Logger logger = LoggerFactory.getLogger(StitchingService.class);
 
     private static final int SLEEP_TIME = 1000;
-    private final ObjectMapper jsonMapper = new ObjectMapper();
+    private final ObjectMapper jsonMapper = JacksonMapperFactory.createJsonMapper();
     private final StitchingDTOMapper dtoMapper;
     private final OkHttpClient http;
     private final String documentTaskEndpoint;
@@ -73,11 +74,9 @@ public class StitchingService {
         documentTask.setCaseId(cdamDto.getCaseId());
         documentTask.setServiceAuth(cdamDto.getServiceAuth());
 
-        if (logger.isInfoEnabled()) {
-            logger.info("Calling Stitching Service for caseId : {} ",
-                    StringUtilities.convertValidLog(cdamDto.getCaseId())
-            );
-        }
+        logger.atInfo()
+                .log("Calling Stitching Service for caseId : {} ",
+                        StringUtilities.convertValidLog(cdamDto.getCaseId()));
         try {
             final DocumentTaskDTO createdDocumentTaskDTO = startStitchingTask(documentTask);
             final String response = poll(createdDocumentTaskDTO.getId(), cdamDto.getJwt());
@@ -104,16 +103,14 @@ public class StitchingService {
                 }
 
             } else {
-                if (logger.isErrorEnabled()) {
-                    logger.error(FAILURE_MSG,
-                            StringUtilities.convertValidLog(cdamDto.getCaseId()),
-                            StringUtilities.convertValidLog(json.read("$.failureDescription"))
-                    );
-                }
+                logger.atError()
+                        .log(FAILURE_MSG,
+                                StringUtilities.convertValidLog(cdamDto.getCaseId()),
+                                StringUtilities.convertValidLog(json.read("$.failureDescription")));
                 throw new StitchingServiceException(
                         "Stitching failed: " + json.read("$.failureDescription"));
             }
-        } catch (IOException e) {
+        } catch (IOException | tools.jackson.core.JacksonException e) {
             logger.error(FAILURE_MSG,
                     StringUtilities.convertValidLog(cdamDto.getCaseId()),
                     StringUtilities.convertValidLog(e.getMessage())
@@ -146,22 +143,17 @@ public class StitchingService {
             if (response.isSuccessful()) {
                 DocumentTaskDTO documentTaskDTO = jsonMapper.readValue(
                     response.body().byteStream(), DocumentTaskDTO.class);
-                if (logger.isInfoEnabled()) {
-                    logger.info(
-                            SUCCESS_MSG,
-                            StringUtilities.convertValidLog(documentTask.getCaseId()),
-                            StringUtilities.convertValidLog(documentTaskDTO.getId().toString())
-                    );
-                }
+                logger.atInfo()
+                        .log(SUCCESS_MSG,
+                                StringUtilities.convertValidLog(documentTask.getCaseId()),
+                                StringUtilities.convertValidLog(documentTaskDTO.getId().toString()));
                 return documentTaskDTO;
             } else {
                 String responseBody = response.body().string();
-                if (logger.isErrorEnabled()) {
-                    logger.error("FAILURE_MSG {} {} ",
-                            StringUtilities.convertValidLog(documentTask.getCaseId()),
-                            StringUtilities.convertValidLog(responseBody)
-                    );
-                }
+                logger.atError()
+                        .log("FAILURE_MSG {} {} ",
+                                StringUtilities.convertValidLog(documentTask.getCaseId()),
+                                StringUtilities.convertValidLog(responseBody));
                 throw new StitchingServiceException("Unable to create stitching task: " + responseBody);
             }
         } finally {

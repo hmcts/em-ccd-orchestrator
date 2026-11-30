@@ -13,7 +13,7 @@ properties([
     ])
 ])
 
-@Library("Infrastructure@2.5.4") _
+@Library("Infrastructure@2.15.0") _
 
 def type = "java"
 def product = "em"
@@ -76,13 +76,6 @@ sh ./publish-swagger-docs.sh
     }
 
     enablePactAs([AppPipelineDsl.PactRoles.CONSUMER,AppPipelineDsl.PactRoles.PROVIDER])
-    onMaster {
-        enableFortifyScan('em-ccdorc-aat')
-
-        afterAlways('fortify-scan') {
-            steps.archiveArtifacts allowEmptyArchive: true, artifacts: '**/Fortify Scan/**/*'
-        }
-    }
 
     before('test') {
         gradleBuilder.gradle('validateYaml')

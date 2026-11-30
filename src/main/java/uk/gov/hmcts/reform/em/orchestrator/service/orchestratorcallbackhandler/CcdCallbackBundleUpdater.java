@@ -1,13 +1,13 @@
 package uk.gov.hmcts.reform.em.orchestrator.service.orchestratorcallbackhandler;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import uk.gov.hmcts.reform.em.orchestrator.service.ccdcallbackhandler.CcdCallbackDto;
 import uk.gov.hmcts.reform.em.orchestrator.service.dto.CcdBundleDTO;
 import uk.gov.hmcts.reform.em.orchestrator.service.dto.CcdDocument;
@@ -46,19 +46,19 @@ public class CcdCallbackBundleUpdater {
                         String.format("Bundle#%s could not be found",
                                 stitchingCompleteCallbackDto.getCcdBundleId())));
 
-        if (log.isDebugEnabled()) {
-            log.debug("Updated ccdBundle: {}", StringUtilities.convertValidLog(ccdBundle.toString()));
-        }
+        log.atDebug()
+                .log("Updated ccdBundle: {}", StringUtilities.convertValidLog(ccdBundle.toString()));
     }
 
     private JsonNode updateCcdBundle(JsonNode ccdBundle, StitchingCompleteCallbackDto stitchingCompleteCallbackDto) {
         try {
             CcdBundleDTO ccdBundleDTO = this.objectMapper.treeToValue(ccdBundle, CcdBundleDTO.class);
-            if (log.isInfoEnabled()) {
-                log.info("Updating bundle with Id {} with caseId {}",
-                        StringUtilities.convertValidLog(stitchingCompleteCallbackDto.getCcdBundleId()),
-                        StringUtilities.convertValidLog(stitchingCompleteCallbackDto.getDocumentTaskDTO().getCaseId()));
-            }
+            log.atInfo()
+                    .log("Updating bundle with Id {} with caseId {}",
+                            StringUtilities.convertValidLog(stitchingCompleteCallbackDto.getCcdBundleId()),
+                            StringUtilities.convertValidLog(
+                                    stitchingCompleteCallbackDto.getDocumentTaskDTO().getCaseId()));
+
             ccdBundleDTO.setStitchStatus(stitchingCompleteCallbackDto.getDocumentTaskDTO().getTaskState().toString());
             ccdBundleDTO.setEligibleForCloningAsBoolean(false);
             ccdBundleDTO.setStitchingFailureMessage(stitchingCompleteCallbackDto.getDocumentTaskDTO()
@@ -80,7 +80,7 @@ public class CcdCallbackBundleUpdater {
             ccdBundleObjectNode.set("stitchingFailureMessage", updatedCcdBundle.get("stitchingFailureMessage"));
             ccdBundleObjectNode.set("stitchedDocument", updatedCcdBundle.get("stitchedDocument"));
             return ccdBundle;
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new CallbackException(400, null, String.format("Error processing JSON %s", e.getMessage()));
         }
 

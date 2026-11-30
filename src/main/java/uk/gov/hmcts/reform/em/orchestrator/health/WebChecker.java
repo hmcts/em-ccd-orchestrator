@@ -3,7 +3,7 @@ package uk.gov.hmcts.reform.em.orchestrator.health;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.actuate.health.Health;
+import org.springframework.boot.health.contributor.Health;
 import org.springframework.web.client.RestTemplate;
 import uk.gov.hmcts.reform.em.orchestrator.health.model.HealthCheckResponse;
 
@@ -37,7 +37,7 @@ public class WebChecker {
             }
             return false;
         } catch (Exception ex) {
-            log.error(name + " " + url + "/health Failed", ex);
+            log.error("{} {}/health Failed", name, url, ex);
             return false;
         }
     }
