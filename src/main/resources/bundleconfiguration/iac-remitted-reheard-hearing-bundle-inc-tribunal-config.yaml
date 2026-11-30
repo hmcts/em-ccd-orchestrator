@@ -10,6 +10,7 @@ sort:
   field: /dateUploaded
   order: ascending
 hasFolderCoversheets: true
+paginationStyle: topCenter
 pageNumberFormat: numberOfPages
 folders:
   - name: Appellant FTPA documents
