@@ -4,7 +4,7 @@ import java.nio.charset.StandardCharsets
 plugins {
     id 'application'
     id 'io.spring.dependency-management' version '1.1.7'
-    id 'org.springframework.boot' version '4.1.2'
+    id 'org.springframework.boot' version '4.2.0'
     id 'uk.gov.hmcts.java' version '0.12.70'
     id 'com.github.ben-manes.versions' version '0.67.0'
     id 'org.sonarqube' version '7.6.0.18749'
@@ -42,7 +42,7 @@ def versions = [
         poi                : '6.0.0',
         okhttp3            : '5.5.1',
         fasterXmlJackson   : '2.22.4',
-        springCloud        : '2025.1.5'
+        springCloud        : '2026.0.0'
 ]
 
 // Boot 4.1.1 BOM still manages Tomcat 11.0.24; override for post-11.0.24 Tomcat CVE fixes.
