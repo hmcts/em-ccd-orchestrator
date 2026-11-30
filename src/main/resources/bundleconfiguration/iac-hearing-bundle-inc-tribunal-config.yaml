@@ -10,6 +10,7 @@ sort:
   field: /dateUploaded
   order: ascending
 hasFolderCoversheets: true
+paginationStyle: topCenter
 pageNumberFormat: numberOfPages
 folders:
   - name: Hearing documents
@@ -59,4 +60,9 @@ folders:
         filters:
           - property: /tag
             value: stf24WeeksRemovalRefusedDecisionDocument
+      - type: documentSet
+        property: /tribunalDocuments
+        filters:
+          - property: /tag
+            value: stf24WeeksCaseReviewAppeallantDocument
       
