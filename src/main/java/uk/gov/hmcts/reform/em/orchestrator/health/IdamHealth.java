@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 @Component
 @ConditionalOnProperty("toggle.includeidamhealth")
@@ -16,7 +16,7 @@ public class IdamHealth implements HealthIndicator {
 
     @Autowired
     public IdamHealth(@Value("${idam.api.url}") String idam) {
-        idamWebChecker = new WebChecker("Idam", idam, new RestTemplate());
+        idamWebChecker = new WebChecker("Idam", idam, RestClient.create());
     }
 
     @Override
